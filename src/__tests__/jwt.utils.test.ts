@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import { describe, it, expect } from 'vitest'
 import { decodeJwt, formatRelative, getExpStatus } from '../tools/jwt-decoder/jwt.utils'
 
