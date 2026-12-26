@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useAsyncAction } from '../../hooks/useAsyncAction'
-import { Download, FileDown, FileText, Trash2, Zap } from 'lucide-react'
+import { Download, FileText, Trash2, Zap } from 'lucide-react'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { useResizable } from '../../hooks/useResizable'
 import { ResizeHandle } from '../../components/ui/ResizeHandle'
@@ -10,7 +10,8 @@ import { CodeEditor } from '../../components/ui/CodeEditor'
 import { SandboxPreview } from '../../components/ui/SandboxPreview'
 import { PaneLabel } from '../../components/ui/PaneLabel'
 import { buildMarkdownDoc } from './markdown-preview.utils'
-import { downloadMarkdownPdf } from './markdownToPdf'
+import { printMarkdown } from './printMarkdown'
+import { ExportPdfButton } from './ExportPdfButton'
 import { downloadFile } from '../../lib/downloadFile'
 import { activeAccentStyle } from '../../lib/styles'
 
@@ -38,7 +39,7 @@ const greet = (name) => \`Hello, \${name}!\`
 console.log(greet('World'))
 \`\`\`
 
-> **Tip:** Use the Export PDF button to save your document.
+> **Tip:** Use the Export PDF button and pick “Save as PDF” to save your document.
 `
 
 export function MarkdownPreview() {
@@ -49,7 +50,7 @@ export function MarkdownPreview() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isFirstRender = useRef(true)
   const { isPending: isPdfLoading, run: handleExportPdf } = useAsyncAction(
-    useCallback(() => downloadMarkdownPdf(input), [input])
+    useCallback(() => printMarkdown(input), [input])
   )
 
   useEffect(() => {
@@ -102,17 +103,7 @@ export function MarkdownPreview() {
 
         <div className="flex-1" />
 
-        <Button
-          variant="ghost"
-          size="md"
-          onClick={handleExportPdf}
-          disabled={isPdfLoading}
-          title="Export to PDF"
-          style={{ color: '#f43f5e' } as React.CSSProperties}
-        >
-          <FileDown size={14} />
-          {isPdfLoading ? 'Generating…' : 'Export PDF'}
-        </Button>
+        <ExportPdfButton isPending={isPdfLoading} onExport={handleExportPdf} />
 
         <Button
           variant="ghost"
